@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="description" content="replaycheck replays one event log under hazard delivery schedules and compares each handler with a gold result from one clean delivery."><link rel="canonical" href="https://jayaraman-venkatesan.github.io/work/replaycheck/"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"><meta property="og:type" content="article"><meta property="og:title" content="replaycheck finds replay, duplicate, and late-event bugs · Jayaraman Venkatesan"><meta property="og:description" content="replaycheck replays one event log under hazard delivery schedules and compares each handler with a gold result from one clean delivery."><meta property="og:url" content="https://jayaraman-venkatesan.github.io/work/replaycheck/"><meta property="og:image" content="https://jayaraman-venkatesan.github.io/og/home.svg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="replaycheck finds replay, duplicate, and late-event bugs · Jayaraman Venkatesan"><meta name="twitter:description" content="replaycheck replays one event log under hazard delivery schedules and compares each handler with a gold result from one clean delivery."><meta name="twitter:image" content="https://jayaraman-venkatesan.github.io/og/home.svg"><title>replaycheck finds replay, duplicate, and late-event bugs · Jayaraman Venkatesan</title><link rel="stylesheet" href="/_astro/global.BgnD4TNc.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><div class="wrap top"><a class="name" href="/">Jayaraman Venkatesan</a><nav aria-label="Primary"><ul><li><a href="/#map">Projects</a></li><li><a href="/#isolation">Isolation demo</a></li><li><a href="/#experience">Experience</a></li><li><a href="/work/">Case studies</a></li><li><a href="/writing/">Writing</a></li><li><a href="/resume.pdf">Résumé</a></li></ul></nav></div></header><main id="main-content" tabindex="-1"><article class="wrap longform"><header class="page-head"><p class="eyebrow">Independent project</p><h1>replaycheck finds replay, duplicate, and late-event bugs</h1><p class="lede">replaycheck replays one event log under hazard delivery schedules and compares each handler with a gold result from one clean delivery.</p><time datetime="2026-12-07T00:00:00.000Z">December 7, 2026</time></header><div class="prose"><h2 id="context">Context</h2>
+<p>An incremental pipeline folds an event log into a running result, such as a balance, a watermark, or a version. The same log can arrive twice, late, or again after a crash. A handler that is right on one clean pass can still publish the wrong number.</p>
+<h2 id="purpose">Purpose</h2>
+<p>replaycheck catches replay, duplicate, and late-event bugs in event-sourced and streaming pipelines before those bugs reach production.</p>
+<h2 id="challenge">Challenge</h2>
+<p>The wrong number shows up when delivery is not once. I needed a check that runs the same handlers on one log under those schedules and says whether the result still matches a gold run.</p>
+<h2 id="contribution">Contribution</h2>
+<p>I built replaycheck, a delivery-invariance checker for incremental pipelines. It replays one event log under five hazard schedules. The schedules are duplicates, redelivery, late arrival, crash-retry, and rebuild. It compares each handler result with a gold result that was delivered once. Each handler gets a verdict of PASS, FAIL, or ERROR.</p>
+<p>A test suite runs only when its own rules hold. Caller SQL runs once per batch on DuckDB.</p>
+<h2 id="how-a-run-is-judged">How a run is judged</h2>
+<figure style="margin:8px 0 0">
+<svg viewBox="0 0 640 468" role="img" aria-labelledby="replay-diagram-title replay-diagram-desc" style="width:100%;height:auto;border:1px solid var(--rule);border-radius:8px;background:var(--bg)">
+<title id="replay-diagram-title">How replaycheck judges a handler</title>
+<desc id="replay-diagram-desc">One event log splits into a gold delivery, where each event arrives once, and hazard schedules that include duplicates, redelivery, late arrival, crash-retry, and rebuild. The handler result is compared with the gold result. The verdict is PASS, FAIL, or ERROR.</desc>
+<rect x="220" y="12" width="200" height="52" rx="6" style="fill:var(--surface);stroke:var(--rule-2)"/>
+<text x="320" y="43" text-anchor="middle" style="fill:var(--ink);font:600 15px var(--sans)">Event log</text>
+<line x1="320" y1="64" x2="320" y2="84" style="stroke:var(--ink-3);stroke-width:1.5"/>
+<line x1="150" y1="84" x2="490" y2="84" style="stroke:var(--ink-3);stroke-width:1.5"/>
+<line x1="150" y1="84" x2="150" y2="100" style="stroke:var(--ink-3);stroke-width:1.5"/>
+<line x1="490" y1="84" x2="490" y2="100" style="stroke:var(--ink-3);stroke-width:1.5"/>
+<rect x="30" y="100" width="240" height="70" rx="6" style="fill:var(--surface);stroke:var(--rule-2)"/>
+<text x="150" y="128" text-anchor="middle" style="fill:var(--ink);font:600 15px var(--sans)">Gold delivery</text>
+<text x="150" y="150" text-anchor="middle" style="fill:var(--ink-3);font:400 13px var(--mono)">each event once</text>
+<rect x="370" y="100" width="240" height="168" rx="6" style="fill:var(--surface);stroke:var(--rule-2)"/>
+<text x="490" y="126" text-anchor="middle" style="fill:var(--ink);font:600 15px var(--sans)">Hazard schedules</text>
+<text x="390" y="152" style="fill:var(--ink-2);font:400 13px var(--mono)">duplicates</text>
+<text x="390" y="172" style="fill:var(--ink-2);font:400 13px var(--mono)">redelivery</text>
+<text x="390" y="192" style="fill:var(--ink-2);font:400 13px var(--mono)">late arrival</text>
+<text x="390" y="212" style="fill:var(--ink-2);font:400 13px var(--mono)">crash-retry</text>
+<text x="390" y="232" style="fill:var(--ink-2);font:400 13px var(--mono)">rebuild</text>
+<line x1="150" y1="170" x2="150" y2="196" style="stroke:var(--ink-3);stroke-width:1.5"/>
+<rect x="30" y="196" width="240" height="52" rx="6" style="fill:var(--surface);stroke:var(--rule-2)"/>
+<text x="150" y="227" text-anchor="middle" style="fill:var(--ink);font:600 15px var(--sans)">Gold result</text>
+<line x1="490" y1="268" x2="490" y2="294" style="stroke:var(--ink-3);stroke-width:1.5"/>
+<rect x="370" y="294" width="240" height="52" rx="6" style="fill:var(--surface);stroke:var(--rule-2)"/>
+<text x="490" y="325" text-anchor="middle" style="fill:var(--ink);font:600 15px var(--sans)">Handler result</text>
+<line x1="150" y1="248" x2="150" y2="360" style="stroke:var(--ink-3);stroke-width:1.5"/>
+<line x1="490" y1="346" x2="490" y2="360" style="stroke:var(--ink-3);stroke-width:1.5"/>
+<line x1="150" y1="360" x2="490" y2="360" style="stroke:var(--ink-3);stroke-width:1.5"/>
+<line x1="320" y1="360" x2="320" y2="380" style="stroke:var(--ink-3);stroke-width:1.5"/>
+<rect x="120" y="380" width="400" height="72" rx="6" style="fill:var(--surface);stroke:var(--rule-2)"/>
+<text x="320" y="410" text-anchor="middle" style="fill:var(--ink);font:600 15px var(--sans)">Compared with the gold result</text>
+<text x="230" y="434" text-anchor="middle" style="fill:var(--ok);font:600 13px var(--mono)">PASS</text>
+<text x="320" y="434" text-anchor="middle" style="fill:var(--ink);font:600 13px var(--mono)">FAIL</text>
+<text x="410" y="434" text-anchor="middle" style="fill:var(--ink);font:600 13px var(--mono)">ERROR</text>
+</svg>
+<figcaption style="color:var(--ink-3);font:400 13px/1.5 var(--sans);margin:8px 0 0">One log takes a gold path, delivered once, and a hazard path. The handler result is compared with the gold result.</figcaption>
+</figure>
+<h2 id="what-the-proof-caught">What the proof caught</h2>
+<p>The end-to-end proof runs a real Orleans silo with Marten and PostgreSQL on NATS JetStream 2.15.3.</p>
+<p>Four handlers failed.</p>
+<ul>
+<li>The unguarded add went from 60 to 160.</li>
+<li>The watermark dropped to -40.</li>
+<li>The whole-document handler dropped to -40.</li>
+<li>The arrival handler captured 0 and was due 100.</li>
+</ul>
+<p>Three handlers passed.</p>
+<ul>
+<li>The version guard held at 60.</li>
+<li>The refolding grain held at 60 across 3 events.</li>
+<li>The version-merge handler captured 100 and was due 0.</li>
+</ul>
+<p>48 tests passed.</p>
+<p>A JetStream 2.15.3 adapter checks handlers on real redelivery. A missed acknowledgment comes back as attempt 2. The unguarded add fails. The id-guarded add passes.</p>
+<h2 id="technical-decisions">Technical decisions</h2>
+<p>The gold result is one clean delivery of the log. Every hazard schedule is compared with that result. A handler cannot pass by matching its own repeated delivery.</p>
+<p>Orleans runs the silo. Marten stores documents in PostgreSQL. NATS JetStream 2.15.3 redelivers a message when the acknowledgment is missed. DuckDB runs the caller SQL once per batch.</p>
+<h2 id="outcome">Outcome</h2>
+<p>The unguarded add moves from 60 to 160. The watermark drops to -40. The version guard and the refolding grain both hold at 60.</p>
+<h2 id="technologies">Technologies</h2>
+<p>Orleans, Marten, NATS JetStream 2.15.3, and DuckDB. The proof also uses PostgreSQL.</p>
+</div></article></main><footer class="site-footer" id="contact" aria-labelledby="contact-title"><div class="wrap foot"><div><h2 id="contact-title">Contact</h2><p>Jayaraman Venkatesan · Detroit, Michigan</p></div><ul class="links"><li><a href="mailto:jayvenkat1998@gmail.com">Email</a></li><li><a href="https://github.com/jayaraman-venkatesan">GitHub</a></li><li><a href="https://www.linkedin.com/in/jayaraman-venkatesan/">LinkedIn</a></li><li><a href="/resume.pdf">Résumé</a></li><li><a href="https://github.com/jayaraman-venkatesan/jayaraman-venkatesan.github.io">Source</a></li></ul></div></footer></body></html>
